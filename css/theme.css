@@ -1,0 +1,37 @@
+/* Tema EcoCycle: hijau tabungan, satu aksen amber untuk aksi utama */
+:root{--bg:#f4f6f1;--card:#fff;--line:#dbe5da;--leaf:#0f5132;--gold:#f5b942;--serif:Georgia,"Times New Roman",serif}
+h1{border:0;padding:0}
+h1::after{content:"";display:block;width:3rem;border-bottom:4px double currentColor;margin-top:.4rem}
+button,input,select{border-radius:10px}
+.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
+.primary:hover{background:#e9a92a}
+input:focus,select:focus{border-color:var(--leaf)}
+
+/* login */
+.auth{max-width:440px;min-height:100dvh;padding:1rem;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:.5rem}
+.auth .cover{margin:0 0 .5rem;border:0;border-radius:20px;padding:2rem 1.5rem;background:linear-gradient(155deg,#146c43,#093a24)}
+.cover h1{font-size:clamp(2.2rem,9vw,3.6rem)}
+.cover p{font-size:1.1rem}
+.cover::after{content:"Setor sampah, ditimbang petugas, saldo masuk rekening.";display:block;margin-top:1.5rem;padding-top:1rem;border-top:4px double #ffffff66;color:#d8eadf}
+.auth form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.5rem}
+.auth form [role=alert]{margin:.75rem 0 0}
+.auth [data-m]{margin:0;border:0;background:none;text-decoration:underline}
+@media(min-width:860px){
+.auth{max-width:980px;grid-template-columns:1.1fr 1fr;grid-template-rows:1fr auto auto auto 1fr;column-gap:2rem;align-content:stretch;padding:2rem}
+.auth .cover{grid-column:1;grid-row:1/-1;margin:0;display:flex;flex-direction:column;justify-content:center;padding:3rem}
+.auth>form,.auth>button{grid-column:2}
+.auth>form{grid-row:2}
+.auth>button:nth-of-type(1){grid-row:3}.auth>button:nth-of-type(2){grid-row:4}}
+
+/* halaman utama */
+.passbook{max-width:none;border:0;border-radius:20px;padding:1.75rem;background:linear-gradient(135deg,#146c43,#093a24)}
+.passbook .saldo{font-size:clamp(2.4rem,10vw,4rem)}
+main>label{display:inline-block;vertical-align:top;width:min(100%,260px);margin:0 .75rem .75rem 0;padding:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-weight:700}
+meter{margin-top:.5rem}
+.scroll{border-radius:14px}
+th{background:#eaf1e9;border-bottom-width:1px}
+tbody tr:hover{background:#f6faf5}
+nav{background:#0b3d27}
+nav a[aria-current]{background:var(--gold);color:var(--ink)}
+nav :focus-visible{outline-color:var(--gold)}
+dialog{border-radius:18px}
