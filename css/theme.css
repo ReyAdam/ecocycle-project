@@ -1029,3 +1029,82 @@
   border-radius: 999px;
   margin-left: 0.3rem;
 }
+
+/* Mode Testing / Akun Demo Buttons */
+.demo-box {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.demo-box-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+  text-align: center;
+  margin-bottom: 0.65rem;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.demo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  min-height: 62px;
+  padding: 0.6rem 0.45rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: none;
+  transition: transform 0.16s var(--ease), border-color 0.16s ease, background 0.16s ease;
+}
+
+.demo-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--forest-700);
+  background: var(--sage-50);
+}
+
+.demo-btn strong {
+  font-size: 0.8rem;
+  color: var(--forest-900);
+}
+
+.demo-btn span {
+  font-size: 0.67rem;
+  line-height: 1.25;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--amber-100);
+  border: 1px solid #ebd29a;
+  color: var(--amber-800);
+  border-radius: var(--radius-md);
+  padding: 0.65rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 1.15rem;
+}
+
+.demo-banner .btn-sm {
+  background: #fff;
+  border-color: #e2c580;
+  color: var(--amber-800);
+}

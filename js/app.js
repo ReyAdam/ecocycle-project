@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { DEMO_ACCOUNTS, createDemoState } from './demo.js';
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = v => String(v ?? '-').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -15,7 +16,7 @@ const tglPanjang = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('id-ID'
 const tglHariIni = () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const initials = name => String(name || 'EC').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const roleLabel = r => ({ admin: 'Admin', nasabah: 'Nasabah', pengepul: 'Pengepul', petugas: 'Petugas' }[r] || r);
-let me, recovering = false, H = [], range = {};
+let me, recovering = false, H = [], range = {}, demoState = null;
 
 // Hitung jadwal penjemputan otomatis default (besok pagi jika sebelum jam 14:00, lusa jika >= 14:00)
 function getAutoPickupSlot() {
@@ -72,8 +73,14 @@ const toast = (m, icon = 'check') => {
   toast.t = setTimeout(() => el.classList.remove('show'), 4500);
 };
 const run = async p => { const { data, error } = await p; if (error) throw error; return data; };
-const all = (t, s = '*', order = 'id') => run(sb.from(t).select(s).order(order, { ascending: false }).limit(500));
-const opts = async (t, label, f = q => q, s = '*') => (await run(f(sb.from(t).select(s)))).map(r => [r.id, label(r)]);
+const all = async (t, s = '*', order = 'id') => {
+  if (demoState) return demoState.getTable(t);
+  return run(sb.from(t).select(s).order(order, { ascending: false }).limit(500));
+};
+const opts = async (t, label, f = q => q, s = '*') => {
+  if (demoState) return demoState.getTable(t).map(r => [r.id, label(r)]);
+  return (await run(f(sb.from(t).select(s)))).map(r => [r.id, label(r)]);
+};
 const jenis = () => opts('jenis_sampah', r => r.nama_jenis, q => q.eq('status', 'aktif'));
 const gudang = () => opts('gudang', r => r.nama_gudang);
 
@@ -153,7 +160,7 @@ async function openSetorOtomatis() {
   const now = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
   const [listJenis, nasRows] = await Promise.all([
     all('jenis_sampah', 'id,nama_jenis,status,harga_sampah(harga_per_kg,tgl_mulai_berlaku,tgl_selesai_berlaku)'),
-    run(sb.from('nasabah').select('alamat').eq('user_id', me.id)).catch(() => [])
+    demoState ? Promise.resolve(demoState.getTable('nasabah')) : run(sb.from('nasabah').select('alamat').eq('user_id', me.id)).catch(() => [])
   ]);
   const aktif = listJenis.filter(j => j.status === 'aktif');
   const priceMap = Object.fromEntries(aktif.map(j => {
@@ -291,7 +298,7 @@ async function openSetorOtomatis() {
   dlg.showModal();
 }
 
-const rpc = (fn, args) => run(sb.rpc(fn, args));
+const rpc = async (fn, args) => demoState ? demoState.rpc(fn, args, me) : run(sb.rpc(fn, args));
 
 const actionClass = label => {
   const l = label.toLowerCase();
@@ -361,14 +368,20 @@ function view(title, buttons, html, meta = {}) {
   </div>`;
   const main = $('main');
   main.className = 'view-enter';
-  main.innerHTML = `${headHtml}${html}`;
+  const demoBar = demoState ? `<div class="demo-banner">
+    <span>Mode Testing (${esc(roleLabel(me.role))}) — memakai data contoh, tidak mengubah database asli.</span>
+    <button type="button" class="btn-sm" data-exit-demo>Keluar Demo</button>
+  </div>` : '';
+  main.innerHTML = `${demoBar}${headHtml}${html}`;
   main.onclick = async e => {
     const btnB = e.target.closest('[data-b]');
     const btnI = e.target.closest('[data-i]');
     const btnCopy = e.target.closest('[data-copy]');
     const btnNav = e.target.closest('[data-go]');
     const btnSetor = e.target.closest('[data-setor-auto]');
+    const btnExitDemo = e.target.closest('[data-exit-demo]');
     try {
+      if (btnExitDemo) { demoState = null; me = null; location.hash = ''; auth('masuk'); return; }
       if (btnSetor) { await openSetorOtomatis(); return; }
       if (btnCopy) {
         await navigator.clipboard?.writeText(btnCopy.dataset.copy);
@@ -656,7 +669,7 @@ const pages = {
   },
   async notifikasi() {
     view('Pesan & Info', [], table(await all('notifikasi'), [['Judul', x => x.judul], ['Pesan', x => x.pesan], ['Tanggal', x => tgl(x.timestamp)], ['Status', x => x.status_baca ? 'dibaca' : 'baru']],
-      [['Tandai dibaca', x => !x.status_baca, async x => { await run(sb.from('notifikasi').update({ status_baca: true }).eq('id', x.id)); route(); }]]),
+      [['Tandai dibaca', x => !x.status_baca, async x => { if (demoState) { x.status_baca = true; } else { await run(sb.from('notifikasi').update({ status_baca: true }).eq('id', x.id)); } route(); }]]),
       { eyebrow: 'Notifikasi', subtitle: 'Pemberitahuan terbaru seputar setoran, jemput, dan saldo.' });
   },
   async users() {
@@ -679,7 +692,7 @@ const pages = {
       { eyebrow: 'Keamanan', subtitle: 'Riwayat seluruh perubahan data di dalam sistem.' });
   },
   async profil() {
-    const p = is('admin') ? {} : (await run(sb.from(me.role).select('*').eq('user_id', me.id)))[0] || {};
+    const p = is('admin') ? {} : (demoState ? demoState.getTable(me.role).find(x => x.user_id === me.id) || demoState.getTable(me.role)[0] : (await run(sb.from(me.role).select('*').eq('user_id', me.id)))[0]) || {};
     const extra = [
       ['Peran', roleLabel(me.role)],
       ...(p.nomor_rekening ? [['Nomor Rekening', p.nomor_rekening]] : []),
@@ -752,7 +765,7 @@ async function route() {
   </div>`;
   H = [];
   $('#menu').onclick = e => e.currentTarget.setAttribute('aria-expanded', $('nav').classList.toggle('open'));
-  $('#out').onclick = () => sb.auth.signOut();
+  $('#out').onclick = () => { if (demoState) { demoState = null; me = null; location.hash = ''; auth('masuk'); } else { sb.auth.signOut(); } };
   try { await pages[p](); } catch (e) { $('main').innerHTML = `<div class="panel"><p role="alert">Gagal memuat data: ${esc(e.message)}</p><button type="button" class="primary" style="margin-top:1rem" onclick="location.reload()">Coba lagi</button></div>`; }
 }
 
@@ -798,15 +811,26 @@ function auth(mode = 'masuk') {
           <p role="alert"></p>
         </form>
         ${mode === 'baru' ? '' : `<div class="auth-switch">${['masuk', 'daftar', 'lupa'].filter(m => m !== mode).map(m => `<button type="button" class="auth-link" data-m="${m}">${m === 'lupa' ? 'Lupa password?' : m === 'daftar' ? 'Daftar akun Nasabah' : 'Sudah punya akun? Masuk'}</button>`).join('')}</div>`}
-        ${mode === 'masuk' ? `<div class="role-guide" aria-label="3 peran pengguna EcoCycle">
-          <div class="role-pill-card"><strong>Nasabah</strong><span>Setor & tarik saldo</span></div>
-          <div class="role-pill-card"><strong>Pengepul</strong><span>Jemput & beli sampah</span></div>
-          <div class="role-pill-card"><strong>Admin</strong><span>Kelola seluruh sistem</span></div>
+        ${mode === 'masuk' ? `<div class="demo-box" aria-label="Akun testing 3 peran EcoCycle">
+          <div class="demo-box-title">Coba Langsung — Akun Testing (Tanpa Password)</div>
+          <div class="demo-grid">
+            ${['nasabah', 'pengepul', 'admin'].map(r => {
+              const a = DEMO_ACCOUNTS[r];
+              return `<button type="button" class="demo-btn" data-demo="${r}"><strong>${a.label}</strong><span>${a.desc}</span></button>`;
+            }).join('')}
+          </div>
         </div>` : ''}
       </section>
     </div>
   </main>`;
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => auth(b.dataset.m));
+  app.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => {
+    const r = b.dataset.demo;
+    demoState = createDemoState();
+    me = { ...DEMO_ACCOUNTS[r] };
+    toast(`Masuk sebagai ${roleLabel(r)} (Mode Testing)`);
+    route();
+  });
   app.querySelector('form').onsubmit = async e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), out = app.querySelector('[role=alert]');
     if (d.password && mode !== 'masuk' && d.password.length < 8) return out.textContent = 'Password minimal 8 karakter';
