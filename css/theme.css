@@ -730,3 +730,302 @@
   color: var(--mute);
   font-size: 0.9rem;
 }
+
+/* =========================================
+   SMOOTH ANIMATIONS & ACCESSIBILITY
+   ========================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.kpi-card {
+  animation: viewFadeUp 0.38s var(--ease) both;
+}
+.kpi-card:nth-child(2) { animation-delay: 0.06s; }
+.kpi-card:nth-child(3) { animation-delay: 0.12s; }
+.kpi-card:nth-child(4) { animation-delay: 0.18s; }
+
+.passbook {
+  animation: viewFadeUp 0.34s var(--ease) both;
+}
+.panel {
+  animation: viewFadeUp 0.42s var(--ease) 0.1s both;
+}
+.table-card {
+  animation: viewFadeUp 0.35s var(--ease) 0.08s both;
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  65% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes barGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.bar-fill {
+  transform-origin: bottom center;
+  animation: barGrow 0.55s var(--ease) both;
+}
+
+/* Friendly Role Guide on Login Screen */
+.role-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.role-pill-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.65rem 0.6rem;
+  text-align: center;
+  transition: transform 0.18s var(--ease), border-color 0.18s ease, background 0.18s ease;
+}
+
+.role-pill-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sage-500);
+  background: var(--sage-50);
+}
+
+.role-pill-card strong {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--forest-900);
+  margin-bottom: 0.15rem;
+}
+
+.role-pill-card span {
+  display: block;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--mute);
+}
+
+/* 3-Step Friendly Onboarding Banner on Dashboard */
+.how-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  animation: viewFadeUp 0.36s var(--ease) 0.05s both;
+}
+
+.how-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: border-color 0.18s ease, transform 0.18s var(--ease);
+}
+
+.how-card:hover {
+  border-color: var(--sage-500);
+  transform: translateY(-1px);
+}
+
+.how-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--sage-100);
+  color: var(--forest-900);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.how-card strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.how-card small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--mute);
+}
+
+/* Live Estimate & Auto-Pickup Box inside Modal */
+.auto-pickup-box {
+  margin-top: 0.9rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--sage-50);
+  border: 1px solid #cce0d2;
+}
+
+.auto-pickup-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--forest-900);
+  margin-bottom: 0.3rem;
+}
+
+.auto-pickup-box p {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.65rem;
+  line-height: 1.45;
+}
+
+.est-banner {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--amber-100);
+  border: 1px solid #ebd29a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.est-banner small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--amber-800);
+  font-weight: 600;
+}
+
+.est-banner strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--forest-950);
+  font-variant-numeric: tabular-nums;
+}
+
+.est-kg-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #fff;
+  color: var(--amber-800);
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid #ebd29a;
+  white-space: nowrap;
+}
+
+/* Auto-Schedule Success Confirmation Modal */
+.confirm-card {
+  padding: 2rem 1.65rem 1.5rem;
+  text-align: center;
+}
+
+.confirm-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 22px;
+  background: var(--sage-100);
+  color: var(--forest-800);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 1rem;
+  animation: checkPop 0.45s var(--ease) both;
+}
+
+.confirm-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.confirm-card h1 {
+  font-size: 1.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.confirm-card > p {
+  font-size: 0.9rem;
+  color: var(--mute);
+  margin-bottom: 1.2rem;
+}
+
+.confirm-details {
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.1rem;
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.86rem;
+}
+
+.confirm-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.confirm-row span {
+  color: var(--mute);
+}
+
+.confirm-row strong {
+  color: var(--ink);
+  text-align: right;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+/* Role Quick-Hint Banner on Setoran & Jemput */
+.tip-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--sage-50);
+  border: 1px solid #cce0d2;
+  color: var(--forest-900);
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.tip-bar strong {
+  font-weight: 700;
+}
+
+/* Auto-scheduled tag */
+.auto-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--forest-800);
+  background: var(--sage-100);
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  margin-left: 0.3rem;
+}
